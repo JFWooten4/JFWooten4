@@ -1,9 +1,9 @@
 [redirects."_"]
 "0" = "https://github.com/blocktransfer/org-docs/pull/3/changes/a8d9f89f29a364ee5f869ca87685e020fd7d4272"
-"1" = "https://blocktransfer.org/ref/taxes/2025/transcript.pdf"
-"2" = "https://blocktransfer.org/ref/taxes/2025/notice.pdf"
+"1" = "https://blocktransfer.org/pdf/taxes/2025/transcript"
+"2" = "https://blocktransfer.org/pdf/taxes/2025/notice"
 "3" = "https://www.issuers.info/1846058/pnl/2025-12-31_annual.pdf"
-"4" = "https://blocktransfer.org/ref/taxes/2025/return.pdf"
+"4" = "https://blocktransfer.org/pdf/taxes/2025/return"
 "5" = "https://www.sec.gov/Archives/edgar/data/1846058/000184605826000008/xslFTA1X01/primary_doc.xml"
 
 [redirects."+"]
