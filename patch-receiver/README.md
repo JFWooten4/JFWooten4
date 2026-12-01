@@ -1,0 +1,10 @@
+# Wooten Link patch receiver (prototype)
+
+No OAuth client, GitHub token, server endpoint, or Kefania deployment is required. The website reads public main-branch registries, generates a one-line unified patch, and copies a JSON envelope containing the patch and SHA-256 of the base file. The web extension validates the patch against the open virtual workspace and applies it as an uncommitted editor edit only after confirmation. GitHub.dev owns publication.
+
+## Browser test
+Install the web extension from a development location or publish it under the intended Marketplace publisher first. Open the Wooten Link repository on main in GitHub.dev. Run **Wooten Link: New Redirect (Pair Editor)**, fill the form, prepare the patch, and choose Copy patch and open GitHub.dev. The callback is a one-use, 15-minute nonce created in the running editor. If browser callback routing or clipboard permissions prevent delivery, open GitHub.dev and run **Wooten Link: Apply Copied Patch** manually. If clipboard writing is blocked, the visible unified diff can be applied manually.
+
+Before enabling broadly, verify GitHub.dev's virtual workspace URI, extension installation and callback URL shape, clipboard access, edit persistence, and native commit attribution in a disposable branch. The prototype verifies repository identity and exact registry contents, not the currently selected branch: confirm main in the editor before committing. Existing deployed search keys and selected-table duplicates are checked; a fresh build and normal CI remain necessary to catch conflicts with other registries or routes. No code here publishes commits.
+
+The browser entry point is self-contained (only the VS Code API is imported); its patch generator is mirrored from patch-core.js. To package from this directory, run `npx @vscode/vsce package` after confirming publisher ownership. For browser extension testing see https://code.visualstudio.com/api/extension-guides/web-extensions and https://docs.github.com/en/codespaces/the-githubdev-web-based-editor.
