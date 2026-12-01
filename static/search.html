@@ -118,12 +118,46 @@ permalink: /search/
       animation: fadeUp 700ms ease 120ms both;
     }
 
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(44px, 1fr) min(60vw, calc(100% - 112px)) minmax(44px, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
     .controls {
+      grid-column: 2;
       display: grid;
       gap: 12px;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      width: min(60vw, 100%);
-      margin: 0 auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      width: 100%;
+    }
+
+    #new-redirect {
+      grid-column: 3;
+      justify-self: end;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    #new-redirect:hover {
+      background: rgba(244, 180, 60, 0.12);
+    }
+
+    #new-redirect:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
 
     .controls input {
@@ -342,9 +376,19 @@ permalink: /search/
         padding: 48px 18px 64px;
       }
 
+      .control-row {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        align-items: start;
+      }
+
       .controls {
-        width: min(80vw, 100%);
+        grid-column: 1;
         grid-template-columns: 1fr;
+      }
+
+      #new-redirect {
+        grid-column: 2;
+        height: 48px;
       }
 
       .controls button {
@@ -363,10 +407,12 @@ permalink: /search/
     </section>
 
     <section class="panel">
-      <div class="controls">
-        <input id="query" type="text" placeholder="Search by key, link, or topic" autocomplete="off">
-        <button id="open-all" type="button">Open All</button>
-        <button id="new-redirect" type="button">+ New Redirect</button>
+      <div class="control-row">
+        <div class="controls">
+          <input id="query" type="text" placeholder="Search by key, link, or topic" autocomplete="off">
+          <button id="open-all" type="button">Open All</button>
+        </div>
+        <button id="new-redirect" type="button" aria-label="New redirect (GitHub sign-in required to publish)" title="New redirect (GitHub sign-in required to publish)">+</button>
       </div>
       <div class="meta">
         <span>Total: <strong id="count">0</strong></span>
@@ -377,9 +423,9 @@ permalink: /search/
       <div id="empty" class="empty" hidden>No matches. Try a different query.</div>
     </section>
   </main>
-  <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title">
+  <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title" aria-describedby="redirect-auth-notice">
     <h2 id="redirect-dialog-title">New Redirect</h2>
-    <p>Prepare a patch for GitHub.dev. Review and commit there using your GitHub account.</p>
+    <p id="redirect-auth-notice"><strong>Authorized repository editors only.</strong> You must sign in to GitHub and have write access to this repository to publish a redirect. This form only prepares a patch; it does not grant access or change the site.</p>
     <form id="redirect-form">
       <label>Shortlink key<input id="redirect-key" required maxlength="80" autocomplete="off" spellcheck="false"></label>
       <label>Destination URL<input id="redirect-href" required maxlength="2048" autocomplete="url"></label>
@@ -387,7 +433,7 @@ permalink: /search/
       <output id="redirect-preview"></output>
       <button id="redirect-prepare" type="submit" disabled>Prepare patch</button>
       <label id="redirect-patch-label" hidden>Patch<textarea id="redirect-patch" rows="6" readonly></textarea></label>
-      <button id="redirect-open" type="button" disabled>Copy patch and open GitHub.dev</button>
+      <button id="redirect-open" type="button" disabled>Copy patch and continue to GitHub.dev</button>
     </form>
     <p id="redirect-editor-status" role="status" aria-live="polite"></p>
     <button id="redirect-close" type="button">Close</button>
