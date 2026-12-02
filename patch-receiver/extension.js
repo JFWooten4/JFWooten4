@@ -34,7 +34,9 @@ function makePatch(source, input) {
 const vscode = require("vscode");
 
 function activate(context) {
-  let pending;
+  let pending, receiving = false;
+  const consentKey = "automaticRedirectHandoff";
+  const consumedKey = "lastRedirectHandoff";
   function root() {
     const folders = vscode.workspace.workspaceFolders;
     if (folders?.length !== 1) throw Error("Open the Wooten Link repository in GitHub.dev first.");
@@ -42,13 +44,22 @@ function activate(context) {
     if (uri.scheme !== "vscode-vfs" || !/^github(?:\+|$)/i.test(uri.authority) || uri.path.replace(/\/$/, "").toLowerCase() !== "/" + repository.toLowerCase()) throw Error("This is not the Wooten Link virtual repository.");
     return uri;
   }
-  async function apply() {
+  async function apply(automatic = false) {
+    if (receiving) return;
+    receiving = true;
     try {
       const base = root();
       const copied = await vscode.env.clipboard.readText();
-      if (copied.length > 24000) throw Error("Patch is too large.");
-      const data = JSON.parse(copied);
-      if (data.version !== 1 || data.repository !== repository || data.branch !== "main" || !/^[a-f0-9]{64}$/.test(data.hash)) throw Error("Not a Wooten Link main-branch patch.");
+      if (copied.length > 24000) { if (automatic) return; throw Error("Patch is too large."); }
+      let data;
+      try { data = JSON.parse(copied); } catch { if (automatic) return; throw Error("No Wooten Link redirect was received."); }
+      const now = Date.now();
+      if (data?.version !== 2 || data.repository !== repository || data.branch !== "main" || !/^[a-f0-9]{32}$/.test(data.id) || !Number.isSafeInteger(data.expires) || data.expires < now || data.expires > now + 15 * 60 * 1000 || !/^[a-f0-9]{64}$/.test(data.hash)) {
+        if (automatic) return;
+        throw Error("No fresh Wooten Link main-branch redirect was received.");
+      }
+      if (context.workspaceState.get(consumedKey) === data.id) return;
+      await context.workspaceState.update(consumedKey, data.id);
       const entry = validate(data.input);
       const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(base, entry.path));
       if (document.isDirty) throw Error("Save or discard existing edits first.");
@@ -69,10 +80,37 @@ function activate(context) {
       await vscode.window.showTextDocument(document, {preview: false, selection: new vscode.Range(position, position)});
       await vscode.commands.executeCommand("workbench.view.scm");
       vscode.window.showInformationMessage("Patch applied. Review and commit using GitHub's Source Control.");
-    } catch (error) { vscode.window.showErrorMessage("Wooten Link: " + error.message); }
+    } catch (error) { vscode.window.showErrorMessage("Wooten Link: " + error.message + " Return to Reference Lookup and retry."); }
+    finally { receiving = false; }
+  }
+  async function receiveOnStartup() {
+    try { root(); } catch { return; }
+    if (vscode.env.appHost !== "github.dev") return;
+    const preference = context.globalState.get(consentKey);
+    if (preference === false) return;
+    if (preference !== true) {
+      const choice = await vscode.window.showInformationMessage(
+        "Wooten Link can automatically receive redirects you send from Reference Lookup. Allow this extension to check the clipboard when opening this repository? Unrelated clipboard content is ignored; each edit still requires approval.",
+        "Enable automatic handoff", "Not now", "Never"
+      );
+      if (choice === "Never") await context.globalState.update(consentKey, false);
+      if (choice !== "Enable automatic handoff") return;
+      await context.globalState.update(consentKey, true);
+    }
+    await apply(true);
+  }
+  function whenFocused(callback) {
+    if (vscode.window.state.focused) { void callback(); return; }
+    const listener = vscode.window.onDidChangeWindowState(state => {
+      if (state.focused) { listener.dispose(); void callback(); }
+    });
+    context.subscriptions.push(listener);
   }
   context.subscriptions.push(
-    vscode.commands.registerCommand("wootenPatch.apply", apply),
+    vscode.commands.registerCommand("wootenPatch.enable", async () => {
+      await context.globalState.update(consentKey, undefined);
+      await receiveOnStartup();
+    }),
     vscode.commands.registerCommand("wootenPatch.pair", async () => {
       try {
         root();
@@ -87,8 +125,9 @@ function activate(context) {
     vscode.window.registerUriHandler({async handleUri(uri) {
       if (!pending || pending.path !== uri.path || pending.expires < Date.now()) return;
       pending = undefined;
-      await apply();
+      whenFocused(() => apply());
     }})
   );
+  whenFocused(receiveOnStartup);
 }
 module.exports = {activate};
