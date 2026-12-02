@@ -3,7 +3,7 @@
   "displayName": "Wooten Link Patch Receiver",
   "description": "Apply a reviewed append-only redirect patch in GitHub.dev.",
   "publisher": "pony-factor",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "engines": {
     "vscode": "^1.85.0"
   },
