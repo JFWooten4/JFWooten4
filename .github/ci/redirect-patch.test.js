@@ -21,3 +21,14 @@ test("website and receiver use the same generator", () => {
   const site = fs.readFileSync("static/search-editor.js","utf8"), core = fs.readFileSync("patch-receiver/patch-core.js","utf8");
   assert.ok(site.startsWith(core));
 });
+
+test("redirect form has one automatic handoff action and no manual patch import", () => {
+  const page = fs.readFileSync("static/search.html", "utf8");
+  const form = page.match(/<form id="redirect-form">([\s\S]*?)<\/form>/)[1];
+  assert.equal((form.match(/<button\b/g) || []).length, 1);
+  assert.match(form, /id="redirect-open" type="submit"/);
+  assert.doesNotMatch(form, /redirect-prepare|redirect-patch/);
+  const manifest = JSON.parse(fs.readFileSync("patch-receiver/package.json", "utf8"));
+  assert.ok(manifest.activationEvents.includes("onStartupFinished"));
+  assert.ok(!manifest.contributes.commands.some(command => command.command === "wootenPatch.apply"));
+});
