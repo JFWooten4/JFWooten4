@@ -13,6 +13,11 @@ function validate(input) {
   const prefix = /^[+_]/.test(key) ? key[0] : "";
   return {key, href, comment, path: prefix ? "redirects/law.toml" : "redirects/main.toml", heading: prefix ? "[redirects." + JSON.stringify(prefix) + "]" : "[redirects]", mapping: JSON.stringify(key.slice(prefix.length)) + " = " + JSON.stringify(href) + (comment ? " # " + comment : "")};
 }
+function proposedCommitMessage(input) {
+  const entry = validate(input);
+  return "🔧 Add redirect /" + entry.key + "\n\nMap /" + entry.key + " to " + entry.href + " in " + entry.path + "." +
+    (entry.comment ? "\n\nReference: " + entry.comment : "");
+}
 function makePatch(source, input) {
   const entry = validate(input);
   if (typeof source !== "string" || !source.endsWith("\n") || source.includes("\r")) throw Error("Unsupported registry format.");
@@ -61,13 +66,15 @@ function activate(context) {
       if (context.workspaceState.get(consumedKey) === data.id) return;
       await context.workspaceState.update(consumedKey, data.id);
       const entry = validate(data.input);
+      const commitMessage = proposedCommitMessage(data.input);
+      if (data.commitMessage !== undefined && data.commitMessage !== commitMessage) throw Error("Proposed commit message does not match the redirect.");
       const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(base, entry.path));
       if (document.isDirty) throw Error("Save or discard existing edits first.");
       const source = document.getText(), version = document.version;
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
       const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
       if (hash !== data.hash || makePatch(source, data.input).patch !== data.patch) throw Error("Registry changed or patch does not match. Prepare a fresh patch.");
-      const approval = await vscode.window.showWarningMessage("Apply one uncommitted redirect in " + entry.path + "?", {modal: true, detail: entry.mapping + "\nConfirm the workspace is on main before continuing."}, "Apply patch");
+      const approval = await vscode.window.showWarningMessage("Apply one uncommitted redirect in " + entry.path + "?", {modal: true, detail: entry.mapping + "\n\nProposed commit message:\n" + commitMessage + "\n\nConfirm the workspace is on main before continuing."}, "Apply patch");
       if (approval !== "Apply patch") return;
       if (document.version !== version || document.isDirty || root().toString() !== base.toString()) throw Error("Workspace changed while reviewing.");
       const header = data.patch.split("\n")[3].match(/^@@ -(\d+),\d+ \+\d+,\d+ @@$/);
@@ -79,7 +86,38 @@ function activate(context) {
       if (!(await vscode.workspace.applyEdit(edit))) throw Error("Editor rejected the patch.");
       await vscode.window.showTextDocument(document, {preview: false, selection: new vscode.Range(position, position)});
       await vscode.commands.executeCommand("workbench.view.scm");
-      vscode.window.showInformationMessage("Patch applied. Review and commit using GitHub's Source Control.");
+      // Only use a real matching Git API input box; never overwrite an existing draft.
+      let prefilled = false;
+      try {
+        const git = vscode.extensions.getExtension("vscode.git");
+        const api = git?.exports?.getAPI?.(1);
+        const target = api?.repositories?.find(repo => repo.rootUri.toString() === base.toString());
+        if (target?.inputBox && !target.inputBox.value) {
+          target.inputBox.value = commitMessage;
+          prefilled = true;
+        }
+      } catch {}
+      if (prefilled) {
+        vscode.window.showInformationMessage("Redirect applied and commit message filled in. Review and commit in Source Control.");
+      } else {
+        // The remote provider may not expose its input box. Replace only our own handoff envelope.
+        let copiedMessage = false;
+        try {
+          if (await vscode.env.clipboard.readText() === copied) {
+            await vscode.env.clipboard.writeText(commitMessage);
+            copiedMessage = true;
+          }
+        } catch {}
+        const action = await vscode.window.showInformationMessage(
+          copiedMessage ? "Redirect applied. Proposed commit message copied; paste it into Source Control and commit."
+            : "Redirect applied. Use the proposed commit message in Source Control.",
+          "Copy commit message"
+        );
+        if (action === "Copy commit message") {
+          try { await vscode.env.clipboard.writeText(commitMessage); }
+          catch { vscode.window.showWarningMessage("Clipboard unavailable. Proposed commit message: " + commitMessage); }
+        }
+      }
     } catch (error) { vscode.window.showErrorMessage("Wooten Link: " + error.message + " Return to Reference Lookup and retry."); }
     finally { receiving = false; }
   }
