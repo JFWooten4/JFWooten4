@@ -13,6 +13,11 @@ function validate(input) {
   const prefix = /^[+_]/.test(key) ? key[0] : "";
   return {key, href, comment, path: prefix ? "redirects/law.toml" : "redirects/main.toml", heading: prefix ? "[redirects." + JSON.stringify(prefix) + "]" : "[redirects]", mapping: JSON.stringify(key.slice(prefix.length)) + " = " + JSON.stringify(href) + (comment ? " # " + comment : "")};
 }
+function proposedCommitMessage(input) {
+  const entry = validate(input);
+  return "🔧 Add redirect /" + entry.key + "\n\nMap /" + entry.key + " to " + entry.href + " in " + entry.path + "." +
+    (entry.comment ? "\n\nReference: " + entry.comment : "");
+}
 function makePatch(source, input) {
   const entry = validate(input);
   if (typeof source !== "string" || !source.endsWith("\n") || source.includes("\r")) throw Error("Unsupported registry format.");
@@ -31,20 +36,24 @@ function makePatch(source, input) {
   const path = entry.path;
   return { ...entry, patch: ["diff --git a/" + path + " b/" + path, "--- a/" + path, "+++ b/" + path, "@@ -" + (start + 1) + "," + (stop - start) + " +" + (start + 1) + "," + (stop - start + 1) + " @@", ...before.map(x => " " + x), "+" + entry.mapping, ...after.map(x => " " + x), ""].join("\n") };
 }
-if (typeof module !== "undefined" && module.exports) module.exports = {repository, validate, makePatch};
+if (typeof module !== "undefined" && module.exports) module.exports = {repository, validate, makePatch, proposedCommitMessage};
 
 (() => {
   const byId = id => document.getElementById(id);
   const dialog = byId("redirect-dialog"), form = byId("redirect-form"), open = byId("new-redirect");
   const key = byId("redirect-key"), href = byId("redirect-href"), comment = byId("redirect-comment");
   const preview = byId("redirect-preview"), handoff = byId("redirect-open"), status = byId("redirect-editor-status");
+  const commitPreview = byId("redirect-commit-preview");
   let sources, paired, sending = false;
   const message = value => { status.textContent = value; };
   const raw = "https://raw.githubusercontent.com/" + repository + "/refs/heads/main/";
   function update() {
     preview.textContent = "https://wooten.link/" + encodeURIComponent(key.value.toLowerCase());
     key.setCustomValidity(typeof redirects !== "undefined" && Object.hasOwn(redirects, key.value.toLowerCase()) ? "This shortlink already exists." : "");
-    handoff.disabled = sending || !sources || !form.checkValidity();
+    let suggestion = "";
+    try { suggestion = proposedCommitMessage({key: key.value, href: href.value, comment: comment.value}); } catch {}
+    commitPreview.textContent = suggestion || "Enter a valid key and destination to see the proposed message.";
+    handoff.disabled = sending || !sources || !form.checkValidity() || !suggestion;
   }
   function callback(value) {
     try {
@@ -80,7 +89,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
       const entry = validate(input), current = sources[entry.path];
       const result = makePatch(current.source, input);
       const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-      const envelope = JSON.stringify({version: 2, repository, branch: "main", id, expires: Date.now() + 15 * 60 * 1000, input, hash: current.hash, patch: result.patch});
+      const envelope = JSON.stringify({version: 2, repository, branch: "main", id, expires: Date.now() + 15 * 60 * 1000, input, hash: current.hash, patch: result.patch, commitMessage: proposedCommitMessage(input)});
       if (envelope.length > 24000) throw Error("Redirect handoff is too large.");
       await navigator.clipboard.writeText(envelope);
       message("Opening GitHub.dev for automatic review. Nothing has been committed.");
