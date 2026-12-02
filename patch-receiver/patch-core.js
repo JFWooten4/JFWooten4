@@ -13,6 +13,11 @@ function validate(input) {
   const prefix = /^[+_]/.test(key) ? key[0] : "";
   return {key, href, comment, path: prefix ? "redirects/law.toml" : "redirects/main.toml", heading: prefix ? "[redirects." + JSON.stringify(prefix) + "]" : "[redirects]", mapping: JSON.stringify(key.slice(prefix.length)) + " = " + JSON.stringify(href) + (comment ? " # " + comment : "")};
 }
+function proposedCommitMessage(input) {
+  const entry = validate(input);
+  return "🔧 Add redirect /" + entry.key + "\n\nMap /" + entry.key + " to " + entry.href + " in " + entry.path + "." +
+    (entry.comment ? "\n\nReference: " + entry.comment : "");
+}
 function makePatch(source, input) {
   const entry = validate(input);
   if (typeof source !== "string" || !source.endsWith("\n") || source.includes("\r")) throw Error("Unsupported registry format.");
@@ -31,4 +36,4 @@ function makePatch(source, input) {
   const path = entry.path;
   return { ...entry, patch: ["diff --git a/" + path + " b/" + path, "--- a/" + path, "+++ b/" + path, "@@ -" + (start + 1) + "," + (stop - start) + " +" + (start + 1) + "," + (stop - start + 1) + " @@", ...before.map(x => " " + x), "+" + entry.mapping, ...after.map(x => " " + x), ""].join("\n") };
 }
-if (typeof module !== "undefined" && module.exports) module.exports = {repository, validate, makePatch};
+if (typeof module !== "undefined" && module.exports) module.exports = {repository, validate, makePatch, proposedCommitMessage};
