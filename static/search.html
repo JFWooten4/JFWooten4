@@ -425,15 +425,13 @@ permalink: /search/
   </main>
   <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title" aria-describedby="redirect-auth-notice">
     <h2 id="redirect-dialog-title">New Redirect</h2>
-    <p id="redirect-auth-notice"><strong>Authorized repository editors only.</strong> You must sign in to GitHub and have write access to this repository to publish a redirect. This form only prepares a patch; it does not grant access or change the site.</p>
+    <p id="redirect-auth-notice"><strong>Authorized repository editors only.</strong> You must sign in to GitHub and have write access to this repository to publish a redirect. Continue to GitHub.dev to review the automatically transferred edit and commit it. The site itself cannot grant access or publish changes.</p>
     <form id="redirect-form">
       <label>Shortlink key<input id="redirect-key" required maxlength="80" autocomplete="off" spellcheck="false"></label>
       <label>Destination URL<input id="redirect-href" required maxlength="2048" autocomplete="url"></label>
       <label>Comment (optional)<input id="redirect-comment" maxlength="240"></label>
       <output id="redirect-preview"></output>
-      <button id="redirect-prepare" type="submit" disabled>Prepare patch</button>
-      <label id="redirect-patch-label" hidden>Patch<textarea id="redirect-patch" rows="6" readonly></textarea></label>
-      <button id="redirect-open" type="button" disabled>Copy patch and continue to GitHub.dev</button>
+      <button id="redirect-open" type="submit" disabled>Continue to GitHub.dev</button>
     </form>
     <p id="redirect-editor-status" role="status" aria-live="polite"></p>
     <button id="redirect-close" type="button">Close</button>
