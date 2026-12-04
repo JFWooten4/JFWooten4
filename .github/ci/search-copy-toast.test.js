@@ -72,7 +72,6 @@ test("search indexes generated registries without fetching data and preserves to
   const tagged = results.find(entry => entry.key === "scf-1");
   assert.ok(tagged.searchText.includes("round 11"));
   assert.equal(results.find(entry => entry.key === "_3").href, configured._3);
-  assert.ok(!results.some(entry => entry.key === "_5"));
   assert.ok(!script.includes("new Function("));
   assert.equal(context.searchEntries(results, "").length, results.length);
   assert.equal(context.searchEntries(results, "_").every(entry =>
@@ -83,4 +82,19 @@ test("search indexes generated registries without fetching data and preserves to
   assert.equal(context.searchEntries(results, "https://no-match.invalid/").length, 0);
   assert.equal(context.searchEntries(results, "https://github.com/JFWooten4").every(entry =>
     entry.href.toLowerCase().includes("https://github.com/jfwooten4")), true);
+});
+
+test("redirect editor loads outside the search script and popup markup", () => {
+  const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  assert.equal(scripts.length, 3);
+  assert.match(scripts[0][1], /id="redirect-registry"/);
+  assert.equal(scripts[1][2], script);
+  assert.match(script, /initializeSearch\(buildEntries\(\)\);/);
+  assert.equal(scripts[2][1].trim(), 'src="/search-editor.js" defer');
+  assert.equal(scripts[2][2].trim(), "");
+  const expression = script.match(/"var entries=" \+ (.*?) \+ ";"/)[1];
+  const visibleEntries = [{key: "test", href: "https://example.com", topic: "</script><script>alert(1)</script>"}];
+  const serialized = vm.runInNewContext(expression, {visibleEntries});
+  assert.ok(!serialized.includes("<"));
+  assert.deepEqual(JSON.parse(serialized), visibleEntries);
 });

@@ -50,7 +50,7 @@ test("loads every discovered redirect registry", () => {
     parseRedirects(fs.readFileSync(path.join(root, file), "utf8")))));
   assert.equal(redirects.tar1, "https://www.sec.gov/comments/sr-occ-2025-801/srocc2025801-598095-1737722.pdf");
   assert.equal(redirects._3, "https://www.issuers.info/1846058/pnl/2025-12-31_annual.pdf");
-  assert.equal(Object.hasOwn(redirects, "_5"), false);
+  assert.equal(redirects._5, "https://www.sec.gov/Archives/edgar/data/1846058/000184605826000008/xslFTA1X01/primary_doc.xml");
   assert.equal(redirects.book, "/book.pdf");
   const priority = loadRedirectEntries(root).filter(entry => entry.source === "redirects/priority.toml");
   assert.ok(priority.some(entry => entry.key === "bottleneck"));
@@ -251,7 +251,7 @@ test("executes actual Jekyll fallback scripts with the shared helpers", () => {
   const redirects = loadRedirects();
   for (const [pathname, hash, expected] of [
     ["/_3", "#3", redirects._3 + "#page=3"],
-    ["/_5", "", "/search"],
+    ["/_5", "", redirects._5],
     ["/TAR1/extra", "", redirects.tar1],
     ["/%2B0", "", redirects["+0"]],
     ["/github", "#3", redirects.github],

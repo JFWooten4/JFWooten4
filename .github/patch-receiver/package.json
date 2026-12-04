@@ -1,0 +1,37 @@
+{
+  "name": "wooten-patch-receiver",
+  "displayName": "Wooten Link Patch Receiver",
+  "description": "Apply a reviewed append-only redirect patch in GitHub.dev.",
+  "publisher": "pony-factor",
+  "version": "0.0.4",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "browser": "./extension.js",
+  "activationEvents": [
+    "onUri",
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "web"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "wootenPatch.pair",
+        "title": "Wooten Link: New Redirect (Pair Editor)"
+      },
+      {
+        "command": "wootenPatch.enable",
+        "title": "Wooten Link: Configure Automatic Handoff"
+      },
+      {
+        "command": "wootenPatch.receive",
+        "title": "Wooten Link: Receive Redirect"
+      }
+    ]
+  }
+}

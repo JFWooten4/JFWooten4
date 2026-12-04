@@ -118,12 +118,46 @@ permalink: /search/
       animation: fadeUp 700ms ease 120ms both;
     }
 
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(44px, 1fr) min(60vw, calc(100% - 112px)) minmax(44px, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
     .controls {
+      grid-column: 2;
       display: grid;
       gap: 12px;
-      grid-template-columns: 1fr auto;
-      width: min(60vw, 100%);
-      margin: 0 auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      width: 100%;
+    }
+
+    #new-redirect {
+      grid-column: 3;
+      justify-self: end;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    #new-redirect:hover {
+      background: rgba(244, 180, 60, 0.12);
+    }
+
+    #new-redirect:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
 
     .controls input {
@@ -158,6 +192,18 @@ permalink: /search/
       transform: translateY(-1px);
       box-shadow: 0 10px 20px rgba(244, 180, 60, 0.25);
     }
+
+    #redirect-dialog { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--stroke); border-radius: 18px; background: #101b2d; color: var(--ink); }
+    #redirect-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    #redirect-dialog form, #redirect-dialog label { display: grid; gap: 10px; }
+    #redirect-dialog input, #redirect-dialog textarea { width: 100%; padding: 10px; border: 1px solid var(--stroke); border-radius: 8px; background: #0b0f1a; color: var(--ink); font: inherit; }
+    #redirect-dialog button { padding: 10px 14px; border-radius: 8px; background: var(--accent); color: #1a1406; font: inherit; cursor: pointer; }
+    #redirect-dialog button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #redirect-dialog output { overflow-wrap: anywhere; }
+    #redirect-dialog details { margin-block: 16px; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 8px; }
+    #redirect-dialog summary { cursor: pointer; }
+    #redirect-dialog details code { display: block; margin-block: 6px; overflow-wrap: anywhere; user-select: all; }
+    #redirect-dialog [hidden] { display: none !important; }
 
     .meta {
       display: flex;
@@ -333,9 +379,19 @@ permalink: /search/
         padding: 48px 18px 64px;
       }
 
+      .control-row {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        align-items: start;
+      }
+
       .controls {
-        width: min(80vw, 100%);
+        grid-column: 1;
         grid-template-columns: 1fr;
+      }
+
+      #new-redirect {
+        grid-column: 2;
+        height: 48px;
       }
 
       .controls button {
@@ -354,9 +410,12 @@ permalink: /search/
     </section>
 
     <section class="panel">
-      <div class="controls">
-        <input id="query" type="text" placeholder="Search by key, link, or topic" autocomplete="off">
-        <button id="open-all" type="button">Open All</button>
+      <div class="control-row">
+        <div class="controls">
+          <input id="query" type="text" placeholder="Search by key, link, or topic" autocomplete="off">
+          <button id="open-all" type="button">Open All</button>
+        </div>
+        <button id="new-redirect" type="button" aria-label="New redirect (GitHub sign-in required to publish)" title="New redirect (GitHub sign-in required to publish)">+</button>
       </div>
       <div class="meta">
         <span>Total: <strong id="count">0</strong></span>
@@ -367,6 +426,34 @@ permalink: /search/
       <div id="empty" class="empty" hidden>No matches. Try a different query.</div>
     </section>
   </main>
+  <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title" aria-describedby="redirect-auth-notice">
+    <h2 id="redirect-dialog-title">New Redirect</h2>
+    <p id="redirect-auth-notice">Publishing requires signing in to GitHub with write access to this repository.</p>
+    <details>
+      <summary>Install the Wooten Link Patch Receiver</summary>
+      <ol>
+        <li>In a terminal at the root of your local checkout, start the receiver server and leave it running while using the web editor.
+          <code>node patch-receiver/serve.js</code>
+        </li>
+        <li>Open the <a href="https://github.dev/JFWooten4/JFWooten4" target="_blank" rel="noopener">repository in GitHub.dev</a>. It may open in VS Code for the Web.</li>
+        <li>Open the Command Palette with <kbd>⌘⇧P</kbd> on Mac or <kbd>Ctrl+Shift+P</kbd> on Windows or Linux. Run <strong>Developer: Install Extension from Location…</strong></li>
+        <li>Paste this URL and press Enter.
+          <code>http://localhost:5000</code>
+        </li>
+        <li>Allow local network access if your browser prompts. Reload the editor, return here, and choose <strong>Continue to GitHub.dev</strong>. In the editor, choose <strong>Enable automatic handoff</strong> when prompted.</li>
+      </ol>
+    </details>
+    <form id="redirect-form">
+      <label>Shortlink key<input id="redirect-key" required maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <label>Destination URL<input id="redirect-href" required maxlength="2048" autocomplete="url"></label>
+      <label>Comment (optional)<input id="redirect-comment" maxlength="240"></label>
+      <output id="redirect-preview"></output>
+      <label>Proposed commit message<output id="redirect-commit-preview" style="white-space: pre-wrap"></output></label>
+      <button id="redirect-open" type="submit" disabled>Continue to GitHub.dev</button>
+    </form>
+    <p id="redirect-editor-status" role="status" aria-live="polite"></p>
+    <button id="redirect-close" type="button">Close</button>
+  </dialog>
   <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script id="redirect-registry">
@@ -570,7 +657,7 @@ permalink: /search/
           "<button id=\"retry\" type=\"button\">Retry Open All</button>" +
           "<ul id=\"links\"></ul>" +
           "<script>" +
-          "var entries=" + JSON.stringify(visibleEntries) + ";" +
+          "var entries=" + JSON.stringify(visibleEntries).replace(/</g, "\\u003c") + ";" +
           "var statusEl=document.getElementById('status');" +
           "var linksEl=document.getElementById('links');" +
           "function renderLinks(){" +
@@ -628,5 +715,6 @@ permalink: /search/
 
     initializeSearch(buildEntries());
   </script>
+  <script src="/search-editor.js" defer></script>
 </body>
 </html>
