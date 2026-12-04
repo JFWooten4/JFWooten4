@@ -37,3 +37,5 @@
 "webinar" = "https://quest.stellar.org"
 "resources" = "https://quest.stellar.org"
 "liquidity" = "https://github.com/stellar/stellar-protocol/discussions/1558" # is it's own incentive
+"consensus-bug-xrp" = "https://github.com/stellar-deprecated/stellard/commit/d2efb5be90592f67053215fc1e6b8a7c1bcf7c1b"
+"consensus-one-sdf" = "https://github.com/stellar-deprecated/stellard/pull/184"
