@@ -200,6 +200,9 @@ permalink: /search/
     #redirect-dialog button { padding: 10px 14px; border-radius: 8px; background: var(--accent); color: #1a1406; font: inherit; cursor: pointer; }
     #redirect-dialog button:disabled { opacity: 0.5; cursor: not-allowed; }
     #redirect-dialog output { overflow-wrap: anywhere; }
+    #redirect-dialog details { margin-block: 16px; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 8px; }
+    #redirect-dialog summary { cursor: pointer; }
+    #redirect-dialog details code { display: block; margin-block: 6px; overflow-wrap: anywhere; user-select: all; }
     #redirect-dialog [hidden] { display: none !important; }
 
     .meta {
@@ -425,7 +428,18 @@ permalink: /search/
   </main>
   <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title" aria-describedby="redirect-auth-notice">
     <h2 id="redirect-dialog-title">New Redirect</h2>
-    <p id="redirect-auth-notice"><strong>Authorized repository editors only.</strong> Install the Wooten Link Patch Receiver to review the redirect in GitHub.dev. Publishing requires signing in to GitHub with write access to the repository.</p>
+    <p id="redirect-auth-notice">Publishing requires signing in to GitHub with write access to this repository.</p>
+    <details>
+      <summary>Install the Wooten Link Patch Receiver</summary>
+      <ol>
+        <li>Open the <a href="https://github.dev/JFWooten4/JFWooten4" target="_blank" rel="noopener">repository in GitHub.dev</a>. It may open in VS Code for the Web.</li>
+        <li>Open the Command Palette with <kbd>⌘⇧P</kbd> on Mac or <kbd>Ctrl+Shift+P</kbd> on Windows or Linux. Run <strong>Developer: Install Extension from Location…</strong></li>
+        <li>Paste this URL and press Enter.
+          <code>https://raw.githubusercontent.com/JFWooten4/JFWooten4/misty-fly/patch-receiver</code>
+        </li>
+        <li>Reload the editor. Return here and choose <strong>Continue to GitHub.dev</strong>. In the editor, choose <strong>Enable automatic handoff</strong> when prompted.</li>
+      </ol>
+    </details>
     <form id="redirect-form">
       <label>Shortlink key<input id="redirect-key" required maxlength="80" autocomplete="off" spellcheck="false"></label>
       <label>Destination URL<input id="redirect-href" required maxlength="2048" autocomplete="url"></label>
