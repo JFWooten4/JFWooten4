@@ -19,7 +19,7 @@ on:
       - ".github/ci/**"
       - "api/**"
       - "static/**"
-      - "patch-receiver/**"
+      - ".github/patch-receiver/**"
       - ".github/workflows/check-redirect-links.yml"
 
 permissions:

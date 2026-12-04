@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const {webcrypto} = require("node:crypto");
-const {makePatch, validate, proposedCommitMessage} = require("../../patch-receiver/patch-core");
+const {makePatch, validate, proposedCommitMessage} = require("../patch-receiver/patch-core");
 test("ordinary patch adds one mapping at the end of its table", () => {
   const p = makePatch('[redirects]\n"old" = "/old"\n', {key:"New",href:"/new",comment:"example"});
   assert.equal(p.patch, 'diff --git a/redirects/main.toml b/redirects/main.toml\n--- a/redirects/main.toml\n+++ b/redirects/main.toml\n@@ -1,2 +1,3 @@\n [redirects]\n "old" = "/old"\n+"new" = "/new" # example\n');
@@ -20,9 +20,9 @@ test("reject duplicate, unsafe, and ambiguous inputs", () => {
   assert.throws(() => validate({key:"new",href:"/x",comment:"bad\nline"}));
 });
 test("website and receiver use the same generator", () => {
-  const site = fs.readFileSync("api/_search-editor.js","utf8"), core = fs.readFileSync("patch-receiver/patch-core.js","utf8");
+  const site = fs.readFileSync("api/_search-editor.js","utf8"), core = fs.readFileSync(".github/patch-receiver/patch-core.js","utf8");
   assert.ok(site.startsWith(core));
-  const receiver = fs.readFileSync("patch-receiver/extension.js", "utf8");
+  const receiver = fs.readFileSync(".github/patch-receiver/extension.js", "utf8");
   assert.ok(receiver.startsWith(core.slice(0, core.indexOf("if (typeof module"))));
 });
 
@@ -32,7 +32,7 @@ test("redirect form has one automatic handoff action and no manual patch import"
   assert.equal((form.match(/<button\b/g) || []).length, 1);
   assert.match(form, /id="redirect-open" type="submit"/);
   assert.doesNotMatch(form, /redirect-prepare|redirect-patch/);
-  const manifest = JSON.parse(fs.readFileSync("patch-receiver/package.json", "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(".github/patch-receiver/package.json", "utf8"));
   assert.ok(manifest.activationEvents.includes("onStartupFinished"));
   assert.ok(!manifest.contributes.commands.some(command => command.command === "wootenPatch.apply"));
 });
@@ -132,7 +132,7 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
     extensions: {getExtension() {}}
   };
   const module = {exports: {}};
-  vm.runInNewContext(fs.readFileSync("patch-receiver/extension.js", "utf8"), {
+  vm.runInNewContext(fs.readFileSync(".github/patch-receiver/extension.js", "utf8"), {
     module, require: () => vscode, crypto: webcrypto, TextEncoder, URL
   });
   const nextTurn = () => new Promise(resolve => setImmediate(resolve));

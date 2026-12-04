@@ -4,7 +4,7 @@ Reference Lookup sends a one-line redirect patch to the Wooten Link web editor. 
 
 ## Install the receiver in the web editor
 
-From the repository checkout, run `node patch-receiver/serve.js` and leave it running while using the editor. Open the [Wooten Link repository in GitHub.dev](https://github.dev/JFWooten4/JFWooten4). GitHub.dev may redirect to VS Code for the Web. Run **Developer: Install Extension from Location...** in the web editor's Command Palette and paste the local server URL.
+From the repository checkout, run `node .github/patch-receiver/serve.js` and leave it running while using the editor. Open the [Wooten Link repository in GitHub.dev](https://github.dev/JFWooten4/JFWooten4). GitHub.dev may redirect to VS Code for the Web. Run **Developer: Install Extension from Location...** in the web editor's Command Palette and paste the local server URL.
 
 ```text
 http://localhost:5000
