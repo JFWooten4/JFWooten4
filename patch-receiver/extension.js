@@ -39,7 +39,7 @@ function makePatch(source, input) {
 const vscode = require("vscode");
 
 function activate(context) {
-  let pending, receiving = false;
+  let pending, receiving = false, asking = false;
   const consentKey = "automaticRedirectHandoff";
   const consumedKey = "lastRedirectHandoff";
   function root() {
@@ -64,7 +64,6 @@ function activate(context) {
         throw Error("No fresh Wooten Link main-branch redirect was received.");
       }
       if (context.workspaceState.get(consumedKey) === data.id) return;
-      await context.workspaceState.update(consumedKey, data.id);
       const entry = validate(data.input);
       const commitMessage = proposedCommitMessage(data.input);
       if (data.commitMessage !== undefined && data.commitMessage !== commitMessage) throw Error("Proposed commit message does not match the redirect.");
@@ -75,7 +74,10 @@ function activate(context) {
       const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
       if (hash !== data.hash || makePatch(source, data.input).patch !== data.patch) throw Error("Registry changed or patch does not match. Prepare a fresh patch.");
       const approval = await vscode.window.showWarningMessage("Apply one uncommitted redirect in " + entry.path + "?", {modal: true, detail: entry.mapping + "\n\nProposed commit message:\n" + commitMessage + "\n\nConfirm the workspace is on main before continuing."}, "Apply patch");
-      if (approval !== "Apply patch") return;
+      if (approval !== "Apply patch") {
+        await context.workspaceState.update(consumedKey, data.id);
+        return;
+      }
       if (document.version !== version || document.isDirty || root().toString() !== base.toString()) throw Error("Workspace changed while reviewing.");
       const header = data.patch.split("\n")[3].match(/^@@ -(\d+),\d+ \+\d+,\d+ @@$/);
       const added = data.patch.split("\n").slice(4).findIndex(line => line.startsWith("+"));
@@ -84,6 +86,7 @@ function activate(context) {
       const edit = new vscode.WorkspaceEdit();
       edit.insert(document.uri, position, entry.mapping + "\n");
       if (!(await vscode.workspace.applyEdit(edit))) throw Error("Editor rejected the patch.");
+      await context.workspaceState.update(consumedKey, data.id);
       await vscode.window.showTextDocument(document, {preview: false, selection: new vscode.Range(position, position)});
       await vscode.commands.executeCommand("workbench.view.scm");
       // Only use a real matching Git API input box; never overwrite an existing draft.
@@ -121,19 +124,25 @@ function activate(context) {
     } catch (error) { vscode.window.showErrorMessage("Wooten Link: " + error.message + " Return to Reference Lookup and retry."); }
     finally { receiving = false; }
   }
-  async function receiveOnStartup() {
+  async function receiveAutomatically(configure = false) {
     try { root(); } catch { return; }
-    if (vscode.env.appHost !== "github.dev") return;
+    // GitHub.dev can redirect to vscode.dev while keeping the same GitHub workspace.
+    if (vscode.env.uiKind !== vscode.UIKind.Web || asking) return;
     const preference = context.globalState.get(consentKey);
-    if (preference === false) return;
-    if (preference !== true) {
-      const choice = await vscode.window.showInformationMessage(
-        "Wooten Link can automatically receive redirects you send from Reference Lookup. Allow this extension to check the clipboard when opening this repository? Unrelated clipboard content is ignored; each edit still requires approval.",
-        "Enable automatic handoff", "Not now", "Never"
-      );
-      if (choice === "Never") await context.globalState.update(consentKey, false);
-      if (choice !== "Enable automatic handoff") return;
-      await context.globalState.update(consentKey, true);
+    if (!configure && preference === false) return;
+    if (configure || preference !== true) {
+      asking = true;
+      try {
+        const choice = await vscode.window.showInformationMessage(
+          "Allow Wooten Link to check the clipboard when you open or return to this repository? Unrelated clipboard content is ignored; each edit still requires approval.",
+          "Enable automatic handoff", "Not now", "Never"
+        );
+        if (choice === "Never") await context.globalState.update(consentKey, false);
+        if (choice !== "Enable automatic handoff") return;
+        await context.globalState.update(consentKey, true);
+      } finally {
+        asking = false;
+      }
     }
     await apply(true);
   }
@@ -145,9 +154,10 @@ function activate(context) {
     context.subscriptions.push(listener);
   }
   context.subscriptions.push(
-    vscode.commands.registerCommand("wootenPatch.enable", async () => {
-      await context.globalState.update(consentKey, undefined);
-      await receiveOnStartup();
+    vscode.commands.registerCommand("wootenPatch.enable", () => receiveAutomatically(true)),
+    vscode.commands.registerCommand("wootenPatch.receive", () => apply()),
+    vscode.window.onDidChangeWindowState(state => {
+      if (state.focused && context.globalState.get(consentKey) === true) void receiveAutomatically();
     }),
     vscode.commands.registerCommand("wootenPatch.pair", async () => {
       try {
@@ -166,6 +176,6 @@ function activate(context) {
       whenFocused(() => apply());
     }})
   );
-  whenFocused(receiveOnStartup);
+  whenFocused(() => receiveAutomatically());
 }
 module.exports = {activate};

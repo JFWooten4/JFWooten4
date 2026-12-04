@@ -73,7 +73,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
         return [path, {source, hash: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("")}];
       })));
-      message(paired ? "Connected to your editor." : "The installed Wooten Link receiver will offer the edit automatically in GitHub.dev."); update();
+      message(paired ? "Connected to your editor." : "Install and enable the Wooten Link Patch Receiver in the web editor to receive the edit automatically."); update();
     } catch { message("Cannot read main. Close and reopen to retry."); }
   }
   function show() { if (!dialog.open) dialog.showModal(); void load(); }
@@ -92,7 +92,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
       const envelope = JSON.stringify({version: 2, repository, branch: "main", id, expires: Date.now() + 15 * 60 * 1000, input, hash: current.hash, patch: result.patch, commitMessage: proposedCommitMessage(input)});
       if (envelope.length > 24000) throw Error("Redirect handoff is too large.");
       await navigator.clipboard.writeText(envelope);
-      message("Opening GitHub.dev for automatic review. Nothing has been committed.");
+      message("Redirect copied. Opening GitHub.dev for review. If no review appears, run Wooten Link: Receive Redirect in the editor.");
       location.assign(paired || "https://github.dev/" + repository + "/blob/main/" + entry.path);
     } catch (error) { message("Could not send redirect: " + error.message + " Allow clipboard access and retry."); }
     finally { sending = false; update(); }

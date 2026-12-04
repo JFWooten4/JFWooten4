@@ -3,7 +3,7 @@
   "displayName": "Wooten Link Patch Receiver",
   "description": "Apply a reviewed append-only redirect patch in GitHub.dev.",
   "publisher": "pony-factor",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -27,6 +27,10 @@
       {
         "command": "wootenPatch.enable",
         "title": "Wooten Link: Configure Automatic Handoff"
+      },
+      {
+        "command": "wootenPatch.receive",
+        "title": "Wooten Link: Receive Redirect"
       }
     ]
   }
