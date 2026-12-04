@@ -428,19 +428,15 @@ permalink: /search/
   </main>
   <dialog id="redirect-dialog" aria-labelledby="redirect-dialog-title" aria-describedby="redirect-auth-notice">
     <h2 id="redirect-dialog-title">New Redirect</h2>
-    <p id="redirect-auth-notice">Publishing requires signing in to GitHub with write access to this repository.</p>
+    <p id="redirect-auth-notice">Download a redirect for your local Git checkout. Review and commit it using your own Git credentials.</p>
     <details>
-      <summary>Install the Wooten Link Patch Receiver</summary>
+      <summary>Apply in your local checkout</summary>
       <ol>
-        <li>In a terminal at the root of your local checkout, start the receiver server and leave it running while using the web editor.
-          <code>node patch-receiver/serve.js</code>
+        <li>Download the redirect below, then open a terminal in the repository on an up-to-date <code>main</code> branch.</li>
+        <li>Review the downloaded handoff (replace the path with your download location).
+          <code>node .github/patch-receiver/receive.js ~/Downloads/wooten-redirect.json</code>
         </li>
-        <li>Open the <a href="https://github.dev/JFWooten4/JFWooten4" target="_blank" rel="noopener">repository in GitHub.dev</a>. It may open in VS Code for the Web.</li>
-        <li>Open the Command Palette with <kbd>⌘⇧P</kbd> on Mac or <kbd>Ctrl+Shift+P</kbd> on Windows or Linux. Run <strong>Developer: Install Extension from Location…</strong></li>
-        <li>Paste this URL and press Enter.
-          <code>http://localhost:5000</code>
-        </li>
-        <li>Allow local network access if your browser prompts. Reload the editor, return here, and choose <strong>Continue to GitHub.dev</strong>. In the editor, choose <strong>Enable automatic handoff</strong> when prompted.</li>
+        <li>Run the same command with <code>--apply</code> to make the unstaged change, then review, commit, and push with your usual Git tools.</li>
       </ol>
     </details>
     <form id="redirect-form">
@@ -449,7 +445,7 @@ permalink: /search/
       <label>Comment (optional)<input id="redirect-comment" maxlength="240"></label>
       <output id="redirect-preview"></output>
       <label>Proposed commit message<output id="redirect-commit-preview" style="white-space: pre-wrap"></output></label>
-      <button id="redirect-open" type="submit" disabled>Continue to GitHub.dev</button>
+      <button id="redirect-open" type="submit" disabled>Download redirect</button>
     </form>
     <p id="redirect-editor-status" role="status" aria-live="polite"></p>
     <button id="redirect-close" type="button">Close</button>

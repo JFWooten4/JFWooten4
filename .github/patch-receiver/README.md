@@ -1,24 +1,15 @@
-# Wooten Link patch receiver
+# Wooten Link local patch receiver
 
-Reference Lookup sends a one-line redirect patch to the Wooten Link web editor. The receiver checks the patch against the editor's registry and asks for approval before saving the change to the editor's working tree. Commit and push from Source Control when ready.
+Use Reference Lookup to download a redirect handoff. The website reads public main-branch registries and produces a one-line patch; it never obtains GitHub credentials or writes to the repository.
 
-## Install the receiver in the web editor
+From the root of an up-to-date local Wooten Link checkout on `main`, with Node.js and Git installed:
 
-From the repository checkout, run `node .github/patch-receiver/serve.js` and leave it running while using the editor. Open the [Wooten Link repository in GitHub.dev](https://github.dev/JFWooten4/JFWooten4). GitHub.dev may redirect to VS Code for the Web. Run **Developer: Install Extension from Location...** in the web editor's Command Palette and paste the local server URL.
-
-```text
-http://localhost:5000
+```sh
+node .github/patch-receiver/receive.js ~/Downloads/wooten-redirect.json
+node .github/patch-receiver/receive.js ~/Downloads/wooten-redirect.json --apply
+git diff -- redirects/
 ```
 
-Allow local network access if prompted, then reload the editor. The local server is for development. A Marketplace installation is needed for distribution without a local server.
+The first command checks and prints the patch and proposed commit message without writing. Run the second only after review; it rechecks the repository, branch, clean registries, duplicate keys, exact source hash, and regenerated patch, then uses native Git to apply it without staging. If the registry changed, update your checkout and download a fresh handoff. The download is data, not executable code; no extension, pairing, browser permissions, or local server is required.
 
-## Send and review a redirect
-
-1. In Reference Lookup, open the plus dialog, fill in the redirect, and choose **Continue to GitHub.dev**.
-2. Choose **Enable automatic handoff** on first use and allow clipboard access if prompted. The receiver checks for a redirect when you open or return to this repository. If the review does not appear, run **Wooten Link: Receive Redirect** in the Command Palette to retry the current handoff. Send again from Reference Lookup if the handoff expired or the clipboard changed.
-3. Confirm the editor is on `main`, review the mapping and proposed commit message, and choose **Apply patch**. The receiver verifies the repository and exact registry contents. Check the branch in the editor before committing.
-4. Review the saved change in Source Control. The receiver fills an empty matching Git commit box when available. In GitHub Repositories, paste the suggested message from the clipboard or use **Copy commit message** in the notification. Commit natively in the editor.
-
-To change automatic clipboard access, run **Wooten Link: Configure Automatic Handoff**. For a paired handoff, start with **Wooten Link: New Redirect (Pair Editor)**. Handoffs expire after 15 minutes.
-
-The browser entry point is self-contained and mirrors the generator in `patch-core.js`. See the [VS Code web extension testing guide](https://code.visualstudio.com/api/extension-guides/web-extensions#test-your-web-extension) for testing and packaging options.
+Use your normal Git client to stage, commit, and push under your own identity. The receiver never commits or pushes. Replace the example download path as appropriate for your platform.
