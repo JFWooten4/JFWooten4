@@ -38,13 +38,13 @@ function makePatch(source, input) {
 }
 if (typeof module !== "undefined" && module.exports) module.exports = {repository, validate, makePatch, proposedCommitMessage};
 
-(() => {
+else (() => {
   const byId = id => document.getElementById(id);
   const dialog = byId("redirect-dialog"), form = byId("redirect-form"), open = byId("new-redirect");
   const key = byId("redirect-key"), href = byId("redirect-href"), comment = byId("redirect-comment");
   const preview = byId("redirect-preview"), handoff = byId("redirect-open"), status = byId("redirect-editor-status");
   const commitPreview = byId("redirect-commit-preview");
-  let sources, paired, sending = false;
+  let sources, sending = false;
   const message = value => { status.textContent = value; };
   const raw = "https://raw.githubusercontent.com/" + repository + "/refs/heads/main/";
   function update() {
@@ -54,13 +54,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
     try { suggestion = proposedCommitMessage({key: key.value, href: href.value, comment: comment.value}); } catch {}
     commitPreview.textContent = suggestion || "Enter a valid key and destination to see the proposed message.";
     handoff.disabled = sending || !sources || !form.checkValidity() || !suggestion;
-  }
-  function callback(value) {
-    try {
-      const url = new URL(value);
-      if (!["github.dev", "vscode.dev"].includes(url.hostname) || url.protocol !== "https:" || url.port || url.username || url.password || url.pathname !== "/callback" || url.hash || url.searchParams.get("vscode-authority")?.toLowerCase() !== "pony-factor.wooten-patch-receiver" || !/^\/apply-[a-f0-9]{32}$/.test(url.searchParams.get("vscode-path") || "")) return null;
-      return url.href;
-    } catch { return null; }
   }
   async function load() {
     sources = null; update(); message("Reading the public main-branch redirect registries…");
@@ -73,7 +66,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
         return [path, {source, hash: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("")}];
       })));
-      message(paired ? "Connected to your editor." : "Install and enable the Wooten Link Patch Receiver in the web editor to receive the edit automatically."); update();
+      message("Ready to download a redirect for your local checkout."); update();
     } catch { message("Cannot read main. Close and reopen to retry."); }
   }
   function show() { if (!dialog.open) dialog.showModal(); void load(); }
@@ -88,19 +81,20 @@ if (typeof module !== "undefined" && module.exports) module.exports = {repositor
       const input = {key: key.value, href: href.value, comment: comment.value};
       const entry = validate(input), current = sources[entry.path];
       const result = makePatch(current.source, input);
-      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-      const envelope = JSON.stringify({version: 2, repository, branch: "main", id, expires: Date.now() + 15 * 60 * 1000, input, hash: current.hash, patch: result.patch, commitMessage: proposedCommitMessage(input)});
-      if (envelope.length > 24000) throw Error("Redirect handoff is too large.");
-      await navigator.clipboard.writeText(envelope);
-      message("Redirect copied. Opening GitHub.dev for review. If no review appears, run Wooten Link: Receive Redirect in the editor.");
-      location.assign(paired || "https://github.dev/" + repository + "/blob/main/" + entry.path);
-    } catch (error) { message("Could not send redirect: " + error.message + " Allow clipboard access and retry."); }
+      const envelope = JSON.stringify({version: 3, repository, branch: "main", input, hash: current.hash, patch: result.patch});
+      const url = URL.createObjectURL(new Blob([envelope], {type: "application/json"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "wooten-redirect.json";
+      try {
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      message("Redirect downloaded. Follow the local Git instructions above to review and apply it.");
+    } catch (error) { message("Could not prepare redirect: " + error.message); }
     finally { sending = false; update(); }
   });
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (params.has("wooten-editor")) {
-    paired = callback(params.get("wooten-editor"));
-    history.replaceState(null, "", location.pathname + location.search);
-    show();
-  }
 })();
