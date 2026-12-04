@@ -60,7 +60,7 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
       expires: Date.now() + 60_000, input, hash, patch: makePatch(source, input).patch
     });
   }
-  let readFails = false;
+  let readFails = false, editFails = false;
   const document = {
     uri: "registry", version: 1, lineCount: 3, isDirty: false, getText: () => source,
     async save() { saved.push(insertion); return true; }
@@ -83,7 +83,7 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
         assert.equal(uri, "/JFWooten4/JFWooten4/redirects/main.toml");
         return document;
       },
-      async applyEdit() { return true; }
+      async applyEdit() { return !editFails; }
     },
     Uri: {joinPath: (root, path) => root.path + "/" + path},
     Position: class { constructor(line, column) { Object.assign(this, {line, column}); } },
@@ -108,11 +108,12 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
   };
   const module = {exports: {}};
   vm.runInNewContext(fs.readFileSync("patch-receiver/extension.js", "utf8"), {
-    module, require: () => vscode, crypto: webcrypto, TextEncoder
+    module, require: () => vscode, crypto: webcrypto, TextEncoder, URL
   });
   const nextTurn = () => new Promise(resolve => setImmediate(resolve));
   const waitForSave = async count => {
-    for (let attempt = 0; attempt < 100 && saved.length < count; attempt++) await nextTurn();
+    const deadline = Date.now() + 1000;
+    while (saved.length < count && !errors.length && Date.now() < deadline) await nextTurn();
     assert.equal(saved.length, count, errors.join("\n"));
     await nextTurn();
   };
@@ -136,6 +137,10 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
   await commands.get("wootenPatch.receive")();
   assert.match(errors.pop(), /Clipboard unavailable/);
   readFails = false;
+  editFails = true;
+  await commands.get("wootenPatch.receive")();
+  assert.match(errors.pop(), /Editor rejected the patch/);
+  editFails = false;
   await commands.get("wootenPatch.receive")();
   assert.deepEqual(saved[2], {line: 2, text: '"retry" = "/new"\n'});
   assert.deepEqual(errors, []);
