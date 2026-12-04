@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
+const {webcrypto} = require("node:crypto");
 const {makePatch, validate, proposedCommitMessage} = require("../../patch-receiver/patch-core");
 test("ordinary patch adds one mapping at the end of its table", () => {
   const p = makePatch('[redirects]\n"old" = "/old"\n', {key:"New",href:"/new",comment:"example"});
@@ -41,4 +43,100 @@ test("proposed commit message describes the normalized mapping and registry", ()
   assert.equal(proposedCommitMessage({key:"_9", href:"/example"}),
     "🔧 Add redirect /_9\n\nMap /_9 to /example in redirects/law.toml.");
   assert.throws(() => proposedCommitMessage({key:"bad\nkey", href:"/example"}));
+});
+
+test("the redirected web editor receives, saves, retries, and deduplicates handoffs", async () => {
+  const source = '[redirects]\n"old" = "/old"\n';
+  const hash = Buffer.from(await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(source))).toString("hex");
+  const base = {scheme: "vscode-vfs", authority: "github", path: "/JFWooten4/JFWooten4"};
+  const workspaceState = new Map();
+  const globalState = new Map([["automaticRedirectHandoff", true]]);
+  const commands = new Map(), focusListeners = [], saved = [], errors = [];
+  let clipboard, insertion;
+  function send(key, id) {
+    const input = {key, href: "/new"};
+    clipboard = JSON.stringify({
+      version: 2, repository: "JFWooten4/JFWooten4", branch: "main", id,
+      expires: Date.now() + 60_000, input, hash, patch: makePatch(source, input).patch
+    });
+  }
+  let readFails = false;
+  const document = {
+    uri: "registry", version: 1, lineCount: 3, isDirty: false, getText: () => source,
+    async save() { saved.push(insertion); return true; }
+  };
+  const vscode = {
+    UIKind: {Web: 2},
+    env: {
+      uiKind: 2, appHost: "vscode.dev",
+      clipboard: {
+        async readText() {
+          if (readFails) throw Error("Clipboard unavailable");
+          return clipboard;
+        },
+        async writeText(value) { clipboard = value; }
+      }
+    },
+    workspace: {
+      workspaceFolders: [{uri: base}],
+      async openTextDocument(uri) {
+        assert.equal(uri, "/JFWooten4/JFWooten4/redirects/main.toml");
+        return document;
+      },
+      async applyEdit() { return true; }
+    },
+    Uri: {joinPath: (root, path) => root.path + "/" + path},
+    Position: class { constructor(line, column) { Object.assign(this, {line, column}); } },
+    Range: class {},
+    WorkspaceEdit: class {
+      insert(uri, position, text) { insertion = {line: position.line, text}; }
+    },
+    window: {
+      state: {focused: true},
+      onDidChangeWindowState(listener) { focusListeners.push(listener); },
+      registerUriHandler() {},
+      async showWarningMessage() { return "Apply patch"; },
+      async showTextDocument() {},
+      async showInformationMessage() {},
+      showErrorMessage(error) { errors.push(error); }
+    },
+    commands: {
+      registerCommand(name, callback) { commands.set(name, callback); },
+      async executeCommand() {}
+    },
+    extensions: {getExtension() {}}
+  };
+  const module = {exports: {}};
+  vm.runInNewContext(fs.readFileSync("patch-receiver/extension.js", "utf8"), {
+    module, require: () => vscode, crypto: webcrypto, TextEncoder
+  });
+  const nextTurn = () => new Promise(resolve => setImmediate(resolve));
+  const waitForSave = async count => {
+    for (let attempt = 0; attempt < 100 && saved.length < count; attempt++) await nextTurn();
+    assert.equal(saved.length, count, errors.join("\n"));
+    await nextTurn();
+  };
+  send("startup", "1".repeat(32));
+  module.exports.activate({
+    subscriptions: [], workspaceState: {get: key => workspaceState.get(key), update: (key, value) => workspaceState.set(key, value)},
+    globalState
+  });
+  await waitForSave(1);
+  assert.deepEqual(saved[0], {line: 2, text: '"startup" = "/new"\n'});
+
+  send("refocused", "2".repeat(32));
+  focusListeners[0]({focused: true});
+  await waitForSave(2);
+  send("refocused", "2".repeat(32));
+  await commands.get("wootenPatch.receive")();
+  assert.equal(saved.length, 2);
+
+  send("retry", "3".repeat(32));
+  readFails = true;
+  await commands.get("wootenPatch.receive")();
+  assert.match(errors.pop(), /Clipboard unavailable/);
+  readFails = false;
+  await commands.get("wootenPatch.receive")();
+  assert.deepEqual(saved[2], {line: 2, text: '"retry" = "/new"\n'});
+  assert.deepEqual(errors, []);
 });
