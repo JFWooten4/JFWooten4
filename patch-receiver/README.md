@@ -4,13 +4,13 @@ Reference Lookup sends a one-line redirect patch to the Wooten Link web editor. 
 
 ## Install the receiver in the web editor
 
-Open the [Wooten Link repository in GitHub.dev](https://github.dev/JFWooten4/JFWooten4). GitHub.dev may redirect to VS Code for the Web. Install **Wooten Link Patch Receiver** from the Extensions view if it is published. For a branch build, run **Developer: Install Extension from Location…** in the web editor's Command Palette and enter the URL of the receiver directory. For the `misty-fly` branch, use:
+Open the [Wooten Link repository in GitHub.dev](https://github.dev/JFWooten4/JFWooten4). GitHub.dev may redirect to VS Code for the Web. Run **Developer: Install Extension from Location…** in the web editor's Command Palette and paste the URL for receiver version 0.0.4.
 
 ```text
-https://raw.githubusercontent.com/JFWooten4/JFWooten4/misty-fly/patch-receiver
+https://raw.githubusercontent.com/JFWooten4/JFWooten4/64a566f47a756d603b597fe7f96b3d8e3cc953f6/patch-receiver
 ```
 
-The URL serves the pushed revision. Use a revision containing receiver version 0.0.4 or newer, or serve the directory from a trusted HTTPS development server when testing local edits. Reload the editor after installing.
+Reload the editor after installing. To test local receiver edits, serve this directory from a trusted HTTPS development server and install from that location.
 
 ## Send and review a redirect
 
