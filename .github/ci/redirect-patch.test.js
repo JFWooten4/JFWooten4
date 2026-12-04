@@ -47,18 +47,43 @@ test("proposed commit message describes the normalized mapping and registry", ()
 
 test("the redirected web editor receives, saves, retries, and deduplicates handoffs", async () => {
   const source = '[redirects]\n"old" = "/old"\n';
-  const hash = Buffer.from(await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(source))).toString("hex");
   const base = {scheme: "vscode-vfs", authority: "github", path: "/JFWooten4/JFWooten4"};
   const workspaceState = new Map();
   const globalState = new Map([["automaticRedirectHandoff", true]]);
   const commands = new Map(), focusListeners = [], saved = [], errors = [];
   let clipboard, insertion;
-  function send(key, id) {
-    const input = {key, href: "/new"};
-    clipboard = JSON.stringify({
-      version: 2, repository: "JFWooten4/JFWooten4", branch: "main", id,
-      expires: Date.now() + 60_000, input, hash, patch: makePatch(source, input).patch
-    });
+  let opened;
+  const elements = new Map();
+  const handlers = new Map();
+  const browser = {URLSearchParams, URL, TextEncoder, crypto: webcrypto};
+  vm.runInNewContext(fs.readFileSync("static/search-editor.js", "utf8"), {
+    ...browser,
+    document: {
+      getElementById(id) {
+        if (!elements.has(id)) {
+          elements.set(id, {
+            value: "", showModal() {}, checkValidity: () => true, reportValidity: () => true,
+            setCustomValidity() {}, addEventListener(type, handler) { handlers.set(id + ":" + type, handler); }
+          });
+        }
+        return elements.get(id);
+      }
+    },
+    location: {hash: "", assign(url) { opened = url; }},
+    navigator: {clipboard: {async writeText(value) { clipboard = value; }}},
+    async fetch() { return {ok: true, text: async () => source}; }
+  });
+  async function send(key) {
+    elements.get("redirect-key").value = key;
+    elements.get("redirect-href").value = "/new";
+    await handlers.get("redirect-form:submit")({preventDefault() {}});
+    assert.equal(opened, "https://github.dev/JFWooten4/JFWooten4/blob/main/redirects/main.toml");
+    assert.equal(JSON.parse(clipboard).input.key, key);
+  }
+  handlers.get("new-redirect:click")();
+  const deadline = Date.now() + 1000;
+  while (elements.get("redirect-editor-status").textContent.startsWith("Reading") && Date.now() < deadline) {
+    await new Promise(resolve => setImmediate(resolve));
   }
   let readFails = false, editFails = false;
   const document = {
@@ -117,7 +142,7 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
     assert.equal(saved.length, count, errors.join("\n"));
     await nextTurn();
   };
-  send("startup", "1".repeat(32));
+  await send("startup");
   module.exports.activate({
     subscriptions: [], workspaceState: {get: key => workspaceState.get(key), update: (key, value) => workspaceState.set(key, value)},
     globalState
@@ -125,14 +150,15 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
   await waitForSave(1);
   assert.deepEqual(saved[0], {line: 2, text: '"startup" = "/new"\n'});
 
-  send("refocused", "2".repeat(32));
+  await send("refocused");
+  const delivered = clipboard;
   focusListeners[0]({focused: true});
   await waitForSave(2);
-  send("refocused", "2".repeat(32));
+  clipboard = delivered;
   await commands.get("wootenPatch.receive")();
   assert.equal(saved.length, 2);
 
-  send("retry", "3".repeat(32));
+  await send("retry");
   readFails = true;
   await commands.get("wootenPatch.receive")();
   assert.match(errors.pop(), /Clipboard unavailable/);
