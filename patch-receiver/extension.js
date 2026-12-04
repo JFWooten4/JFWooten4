@@ -88,6 +88,10 @@ function activate(context) {
       if (!(await vscode.workspace.applyEdit(edit))) throw Error("Editor rejected the patch.");
       await context.workspaceState.update(consumedKey, data.id);
       await vscode.window.showTextDocument(document, {preview: false, selection: new vscode.Range(position, position)});
+      // Saving makes the edit visible to GitHub Repositories' Source Control provider.
+      if (!(await document.save())) {
+        vscode.window.showWarningMessage("Redirect applied in the editor. Save the registry to see the change in Source Control.");
+      }
       await vscode.commands.executeCommand("workbench.view.scm");
       // Only use a real matching Git API input box; never overwrite an existing draft.
       let prefilled = false;
