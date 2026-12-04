@@ -51,10 +51,16 @@ function generateLauncher(root = path.resolve(__dirname, "..")) {
   fs.copyFileSync(path.join(root, "api", "_codex.html"), path.join(page, "index.html"));
 }
 
+// Publish the search editor from its tracked browser source in api/.
+function generateSearchEditor(root = path.resolve(__dirname, "..")) {
+  fs.copyFileSync(path.join(root, "api", "_search-editor.js"), path.join(root, "search-editor.js"));
+}
+
 if (require.main === module) {
   console.log("Generated browser lookup for " + generateRedirects() + " redirects");
   generateStylesheet();
   generateLauncher();
+  generateSearchEditor();
 }
 
-module.exports = { generateRedirects, generateStylesheet, generateLauncher, renderLookup, renderComments };
+module.exports = { generateRedirects, generateStylesheet, generateLauncher, generateSearchEditor, renderLookup, renderComments };

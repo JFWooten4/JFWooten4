@@ -20,7 +20,7 @@ test("reject duplicate, unsafe, and ambiguous inputs", () => {
   assert.throws(() => validate({key:"new",href:"/x",comment:"bad\nline"}));
 });
 test("website and receiver use the same generator", () => {
-  const site = fs.readFileSync("static/search-editor.js","utf8"), core = fs.readFileSync("patch-receiver/patch-core.js","utf8");
+  const site = fs.readFileSync("api/_search-editor.js","utf8"), core = fs.readFileSync("patch-receiver/patch-core.js","utf8");
   assert.ok(site.startsWith(core));
   const receiver = fs.readFileSync("patch-receiver/extension.js", "utf8");
   assert.ok(receiver.startsWith(core.slice(0, core.indexOf("if (typeof module"))));
@@ -56,7 +56,7 @@ test("the redirected web editor receives, saves, retries, and deduplicates hando
   const elements = new Map();
   const handlers = new Map();
   const browser = {URLSearchParams, URL, TextEncoder, crypto: webcrypto};
-  vm.runInNewContext(fs.readFileSync("static/search-editor.js", "utf8"), {
+  vm.runInNewContext(fs.readFileSync("api/_search-editor.js", "utf8"), {
     ...browser,
     document: {
       getElementById(id) {

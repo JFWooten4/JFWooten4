@@ -160,6 +160,8 @@ test("rendered 404 fallback resolves every configured shortlink", () => {
 
 test("rendered search indexes every configured shortlink without registry requests", () => {
   const html = readSite("search/index.html");
+  assert.match(html, /<script src="\/search-editor\.js" defer><\/script>/);
+  assert.deepEqual(fs.readFileSync(path.join(site, "search-editor.js")), fs.readFileSync(path.join(root, "api/_search-editor.js")));
   const context = vm.createContext({ URL, fetch() { assert.fail("Unexpected search fetch"); } });
   vm.runInContext(findScript(html, "redirect-registry"), context);
   const script = findScript(html);
