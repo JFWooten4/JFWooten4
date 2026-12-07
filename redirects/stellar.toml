@@ -39,3 +39,4 @@
 "liquidity" = "https://github.com/stellar/stellar-protocol/discussions/1558" # is it's own incentive
 "consensus-bug-xrp" = "https://github.com/stellar-deprecated/stellard/commit/d2efb5be90592f67053215fc1e6b8a7c1bcf7c1b"
 "consensus-one-sdf" = "https://github.com/stellar-deprecated/stellard/pull/184"
+"stroopwafel" = "https://github.com/stellar-deprecated/docs/commit/d06fc920d4bf87af6511fdbf1e151e728d263b11"
