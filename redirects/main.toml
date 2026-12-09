@@ -1,5 +1,5 @@
 [redirects]
-"pnm" = "https://github.com/pony-factor/sweetiebot-SCM/blob/main/scripts/branch-name-packs.json"
+"pnm" = "https://raw.githubusercontent.com/pony-factor/sweetiebot-SCM/main/scripts/branch-name-packs.json"
 "scotus-dockets" = "https://catalog.archives.gov/id/1524561"
 "nasaa-transcript" = "https://web.archive.org/web/20060219052340/http://www.ncans.net/files/NASAAtrans.pdf"
 "securities-abandonment-authorization" = "/ref/worthless-security-form.pdf"
