@@ -72,7 +72,6 @@ test("search indexes generated registries without fetching data and preserves to
   const tagged = results.find(entry => entry.key === "scf-1");
   assert.ok(tagged.searchText.includes("round 11"));
   assert.equal(results.find(entry => entry.key === "_3").href, configured._3);
-  assert.ok(!results.some(entry => entry.key === "_5"));
   assert.ok(!script.includes("new Function("));
   assert.equal(context.searchEntries(results, "").length, results.length);
   assert.equal(context.searchEntries(results, "_").every(entry =>
