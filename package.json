@@ -1,0 +1,9 @@
+{
+  "name": "wooten-link",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "mcp-handler": "2.1.1",
+    "zod": "4.2.0"
+  }
+}
