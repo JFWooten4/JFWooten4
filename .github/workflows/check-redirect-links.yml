@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - "vercel.json"
+      - "package.json"
+      - "package-lock.json"
       - "Gemfile"
       - "Gemfile.lock"
       - "_config.yml"
@@ -34,7 +36,7 @@ jobs:
         with:
           node-version: "22"
       - name: Test redirects, Codex launcher, and link checker
-        run: node --test .github/ci/redirects.test.js .github/ci/codex-launcher.test.mjs .github/ci/check-redirect-links.test.js .github/ci/search-copy-toast.test.js .github/ci/redirect-link-issues.test.js .github/ci/pony-catalog.test.js
+        run: node --test .github/ci/redirects.test.js .github/ci/codex-launcher.test.mjs .github/ci/check-redirect-links.test.js .github/ci/search-copy-toast.test.js .github/ci/redirect-link-issues.test.js .github/ci/pony-catalog.test.js .github/ci/mcp-tools.test.js
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
