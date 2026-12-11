@@ -9,6 +9,7 @@
 "613" = "https://www.sec.gov/files/rules/final/2012/34-67457.pdf"
 "sec-agenda" = "https://www.reginfo.gov/public/do/eAgendaMain?operation=OPERATION_GET_AGENCY_RULE_LIST&currentPub=true&agencyCode=&showStage=active&agencyCd=3235"
 "sec-calendar" = "https://www.sec.gov/foia/frequently-requested-documents/chairmans-calendar"
+"sec-reports" = "https://www.sec.gov/reports"
 "deadline" = "https://www.sec.gov/files/sec-oig-aud-report-588.pdf#page=20"
 "foia" = "https://www.muckrock.com/foi/list/?q=&status=&agency=240&has_embargo=&has_crowdfund=&minimum_pages=&date_range_min=&date_range_max=&file_types="
 "next" = "https://www.filermanagement.edgarfiling.sec.gov/"
