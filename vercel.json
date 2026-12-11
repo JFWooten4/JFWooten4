@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node api/_generate-redirects.js && bundle exec ruby api/_publish-static.rb",
+  "buildCommand": "node api/_generate-redirects.js && node api/_publish-pony-catalog.js && bundle exec ruby api/_publish-static.rb",
   "outputDirectory": "_site",
   "functions": {
     "api/redirect.js": {
@@ -31,6 +31,28 @@
         {
           "key": "Content-Type",
           "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/pnm",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/pnm.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
         }
       ]
     }
