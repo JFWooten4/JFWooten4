@@ -91,9 +91,7 @@ async function publishCatalog(root = path.resolve(__dirname, ".."), {
       warn("Pony catalog refresh failed; using committed snapshot: " + error.message);
     }
   }
-  const page = path.join(root, "pnm");
-  fs.mkdirSync(page, { recursive: true });
-  fs.writeFileSync(path.join(page, "index.html"), renderCatalog(catalog));
+  fs.writeFileSync(path.join(root, "pnm"), renderCatalog(catalog));
   fs.writeFileSync(path.join(root, "pnm.json"), JSON.stringify(catalog) + "\n");
   return { catalog, refreshed };
 }

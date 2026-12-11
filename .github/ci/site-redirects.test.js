@@ -280,13 +280,13 @@ test("the published pony catalog is readable without an external redirect", () =
   const catalog = JSON.parse(readSite("pnm.json"));
   const { selectCatalog, renderCatalog } = require("../../api/_publish-pony-catalog");
   assert.deepEqual(catalog, selectCatalog(catalog));
-  assert.equal(readSite("pnm/index.html"), renderCatalog(catalog));
+  assert.ok(fs.statSync(path.join(site, "pnm")).isFile());
+  assert.equal(readSite("pnm"), renderCatalog(catalog));
   const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-  assert.deepEqual(config.rewrites.find(rule => rule.source === "/pnm"),
-    { source: "/pnm", destination: "/pnm/index.html" });
-  assert.ok(config.rewrites.findIndex(rule => rule.source === "/pnm") <
-    config.rewrites.findIndex(rule => rule.source === "/:path*"));
-  assert.equal(expected.pnm, "https://wooten.link/pnm/index.html");
+  assert.ok(!config.rewrites.some(rule => rule.source === "/pnm"));
+  assert.ok(!Object.hasOwn(expected, "pnm"));
+  assert.ok(config.headers.find(rule => rule.source === "/pnm").headers.some(header =>
+    header.key === "Content-Type" && header.value === "text/html; charset=utf-8"));
   assert.ok(config.headers.find(rule => rule.source === "/pnm.json").headers.some(header =>
     header.key === "Content-Type" && header.value.startsWith("application/json")));
 });

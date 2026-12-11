@@ -35,6 +35,15 @@
       ]
     },
     {
+      "source": "/pnm",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
       "source": "/pnm.json",
       "headers": [
         {
@@ -49,10 +58,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/pnm",
-      "destination": "/pnm/index.html"
-    },
     {
       "source": "/codex/:thread*",
       "destination": "/codex/index.html"

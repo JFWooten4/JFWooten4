@@ -20,7 +20,7 @@ function fixture(t) {
 function verifyOutputs(directory, catalog) {
   const json = JSON.parse(fs.readFileSync(path.join(directory, "pnm.json"), "utf8"));
   assert.deepEqual(json, catalog);
-  const html = fs.readFileSync(path.join(directory, "pnm/index.html"), "utf8");
+  const html = fs.readFileSync(path.join(directory, "pnm"), "utf8");
   assert.deepEqual([...html.matchAll(/<li><code>([^<]+)<\/code><\/li>/g)].map(match => match[1]),
     catalog.packs.flatMap(pack => pack.names));
   assert.match(html, /href="\/pnm\.json"/);
