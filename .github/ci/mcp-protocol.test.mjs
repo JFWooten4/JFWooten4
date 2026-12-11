@@ -34,8 +34,8 @@ test("MCP discovery and tool calls work via stateless Streamable HTTP", async ()
   await rpc("notifications/initialized", {}, null, protocol);
   const list = await rpc("tools/list", {}, 2, protocol);
   assert.deepEqual(list.tools.map(tool => tool.name).sort(),
-    ["getPonyCatalog", "getSiteDocument", "randomPonyName", "resolveShortlink", "searchSite"].sort());
-  const result = await rpc("tools/call", { name: "randomPonyName", arguments: {} }, 3, protocol);
+    ["getPonyCatalog", "getSiteDocument", "randomMare", "resolveShortlink", "searchSite"].sort());
+  const result = await rpc("tools/call", { name: "randomMare", arguments: {} }, 3, protocol);
   assert.ok(!result.isError);
   assert.match(JSON.parse(result.content[0].text).name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 });
