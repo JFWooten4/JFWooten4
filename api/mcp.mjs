@@ -19,7 +19,7 @@ function register(server, name, description, inputSchema, run) {
 const handler = createMcpHandler(server => {
   register(server, "getPonyCatalog", "Read canonical pony-name packs from the deployed catalog. Reports snapshot fallback explicitly.",
     z.object({}), () => tools.readCatalog());
-  register(server, "randomPonyName", "Choose a random canonical branch-name candidate, excluding provided slugs. Verify repository availability separately.",
+  register(server, "randomMare", "Choose a random canonical branch-name candidate, excluding provided slugs. Verify repository availability separately.",
     z.object({ exclude: z.array(z.string().max(100)).max(10000).optional(), pack: key.optional() }),
     args => tools.randomPonyName(args));
   register(server, "resolveShortlink", "Resolve an exact public Wooten Link shortlink key without visiting its destination.",
