@@ -35,6 +35,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install MCP dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Test MCP protocol discovery
+        run: node --test .github/ci/mcp-protocol.test.mjs
       - name: Test redirects, Codex launcher, and link checker
         run: node --test .github/ci/redirects.test.js .github/ci/codex-launcher.test.mjs .github/ci/check-redirect-links.test.js .github/ci/search-copy-toast.test.js .github/ci/redirect-link-issues.test.js .github/ci/pony-catalog.test.js .github/ci/mcp-tools.test.js
       - uses: ruby/setup-ruby@v1
