@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const SOURCE_URL = "https://raw.githubusercontent.com/pony-factor/sweetiebot-SCM/main/scripts/branch-name-packs.json";
+const SOURCE_URL = "https://raw.githubusercontent.com/pony-factor/sweetiebot-SCM/main/scripts/branches/name-packs.json";
 // Freeze the chosen packs; new upstream packs require an explicit decision.
 const PACK_IDS = ["g4-mares","g4-stallions","g4-fillies","g4-colts","g4-creatures","g4-pets","g4-caricatures","rainbow-roadtrip","equestria-girls","g5-main","tamers12345","princewhateverer","vylet-pony","lfo","fandom-ocs","mlp-4chan","con-mascots","fallout-equestria"];
 const CACHE_FILE = "api/_pony-catalog-snapshot.json";

@@ -110,7 +110,6 @@
         "cascada",
         "charcoal-bakes",
         "charged-up",
-        "charity-kindheart",
         "charm",
         "sweet-pepper",
         "cheerilee",
@@ -344,7 +343,6 @@
         "lilac-meadow",
         "meadowluck",
         "merry-may",
-        "raspberry-beret",
         "stardom",
         "midnight-fun",
         "midnight-strike",
@@ -367,7 +365,6 @@
         "morning-roast",
         "mrs-paleo",
         "mrs-cup-cake",
-        "mrs-pearblossom",
         "mrs-trotsworth",
         "ms-harshwhinny",
         "ms-peachbottom",
@@ -943,7 +940,6 @@
         "mr-carrot-cake",
         "mr-greenhooves",
         "mr-kingpin",
-        "mr-pearblossom",
         "mr-stripes",
         "mr-waddle",
         "mr-zippy",
@@ -1506,7 +1502,11 @@
         "merry",
         "professor-flintheart",
         "chimney-dust",
-        "little-match"
+        "little-match",
+        "mrs-pearblossom",
+        "mr-pearblossom",
+        "charity-kindheart",
+        "raspberry-beret"
       ]
     },
     {
