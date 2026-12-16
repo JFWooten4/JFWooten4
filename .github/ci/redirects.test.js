@@ -134,6 +134,12 @@ test("browser PDF navigation runs the page redirect for _3", () => {
   const destination = loadRedirects()._3;
   assert.ok(isPdfDestination(destination));
   assert.ok(body.includes('href="' + destination + '"'));
+  assert.match(body, /<svg[^>]+class="dash"[^>]+aria-hidden="true"/);
+  assert.match(body, /<h1>Opening PDF<\/h1>/);
+  assert.match(body, /Open PDF manually/);
+  assert.match(body, /<noscript><meta http-equiv="refresh" content="0;url=/);
+  assert.doesNotMatch(body, /<(?:script|img|image|link)\b[^>]*(?:src|href)=|@import|url\((?!#)/i);
+  assert.ok(Buffer.byteLength(body) < 5 * 1024, "The bridge should be small enough to inline completely");
   const script = body.match(/<script>([\s\S]*?)<\/script>/)[1];
   for (const [hash, expected] of [["#3", destination + "#page=3"], ["", destination], ["#page=4", destination + "#page=4"]]) {
     let actual;
