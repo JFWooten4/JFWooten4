@@ -86,6 +86,9 @@ function handler(request, response) {
   if (isPdfDestination(destination)) {
     response.setHeader("Vary", "Accept");
     if (request.method === "GET" && /(?:^|,)\s*text\/html(?:\s*;|\s*,|\s*$)/i.test(request.headers?.accept || "")) {
+      // The registered destination is public and the browser handles #page.
+      // Cache only this HTML at Vercel; browsers still receive no-store.
+      response.setHeader("Vercel-CDN-Cache-Control", "public, max-age=60");
       response.setHeader("Content-Type", "text/html; charset=utf-8");
       return response.status(200).send(renderPdfRedirect(destination));
     }
