@@ -130,6 +130,7 @@ test("browser PDF navigation runs the page redirect for _3", () => {
   handler({ method: "GET", headers: { accept: "text/html,application/xhtml+xml" }, query: { path: "_3" } }, response);
   assert.equal(headers["Content-Type"], "text/html; charset=utf-8");
   assert.equal(headers["Cache-Control"], "no-store");
+  assert.equal(headers["Vercel-CDN-Cache-Control"], "public, max-age=60");
   assert.equal(headers.Vary, "Accept");
   const destination = loadRedirects()._3;
   assert.ok(isPdfDestination(destination));
@@ -148,6 +149,33 @@ test("browser PDF navigation runs the page redirect for _3", () => {
       window: { location: { hash, replace(value) { actual = value; } } },
     });
     assert.equal(actual, expected);
+  }
+});
+
+test("the edge cache is limited to browser PDF GETs", () => {
+  const redirects = loadRedirects();
+  for (const [method, accept, path, destination] of [
+    ["GET", "*/*", "_3", redirects._3],
+    ["GET", "application/pdf", "_3", redirects._3],
+    ["HEAD", "text/html", "_3", redirects._3],
+    ["GET", "text/html", "github", redirects.github],
+    ["GET", "text/html", "unknown-shortlink", "https://wooten.link/search"],
+  ]) {
+    const headers = {};
+    let redirected = false;
+    handler({ method, headers: { accept }, query: { path } }, {
+      setHeader(name, value) { headers[name] = value; },
+      status() { assert.fail("Only a browser PDF GET should return HTML"); },
+      redirect(status, actual) {
+        redirected = true;
+        assert.equal(status, 307);
+        assert.equal(actual, destination);
+      },
+    });
+    assert.equal(redirected, true);
+    assert.equal(headers["Cache-Control"], "no-store");
+    assert.equal(headers["Vercel-CDN-Cache-Control"], undefined);
+    if (path === "_3") assert.equal(headers.Vary, "Accept");
   }
 });
 
