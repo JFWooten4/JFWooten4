@@ -37,9 +37,7 @@
 "occ" = "https://www.sec.gov/comments/sr-occ-2024-001/srocc2024001-474471-1355754.pdf"
 "s7-15-23" = "https://www.sec.gov/comments/s7-15-23/s71523-301019-767522.pdf"
 
-# SEC Historical Society citations for blocktransfer/SEC-publications#100.
-# Retain the cited hosts and page anchors pending verified archive migration.
-[redirects."-sechistorical-"]
+[redirects."sechistorical-"]
 "1817-nyse-constitution" = "https://sechistorical.org/wp-content/uploads/1817_0225_NYSEConstitutionT.pdf"
 "1940-siaa-page-16" = "https://demo.sechistorical.org/collection/papers/1940/1940_SIAA_J.pdf#page=16"
 "1963-special-study-chapter-5-1" = "https://sechistorical.org/wp-content/uploads/1963_SSMkt_Chapter_05_1.pdf"
