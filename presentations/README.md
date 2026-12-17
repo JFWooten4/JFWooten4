@@ -5,3 +5,7 @@ The syntax here is TBD if we move this parent dir into `static`. Nonetheless, th
 ## Publications
 
 - `becoming-duna` was [recorded](https://youtu.be/yOKd7VLw7PU)
+
+## Reference papers
+
+- [Original BlockTransfer whitepaper (PDF)](https://wooten.link/whitepaper-archive): A historical introduction to BlockTransfer, not a description of its current products or policies.
