@@ -208,6 +208,25 @@ test("registry discovery includes added files, rejects duplicates, and regenerat
   assert.doesNotMatch(fs.readFileSync(path.join(root, "api/_redirect-lookup.generated.js"), "utf8"), /\+42/);
 });
 
+test("server prefers the build-generated lookup and the next build refreshes it", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "runtime-redirect-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, "redirects");
+  fs.mkdirSync(dir);
+  const registry = path.join(dir, "law.toml");
+  const write = href => fs.writeFileSync(registry, '[redirects."_"]\n"1" = "' + href + '"');
+  write("/old");
+  assert.deepEqual(handler.loadRuntimeRedirects(root), { _1: "/old" });
+  assert.equal(generateRedirects(root), 1);
+  write("/new");
+  assert.deepEqual(handler.loadRuntimeRedirects(root), { _1: "/old" });
+  assert.equal(generateRedirects(root), 1);
+  fs.rmSync(dir, { recursive: true });
+  assert.deepEqual(handler.loadRuntimeRedirects(root), { _1: "/new" });
+  fs.writeFileSync(path.join(root, "api", "_redirect-lookup.generated.json"), "{");
+  assert.throws(() => handler.loadRuntimeRedirects(root), SyntaxError);
+});
+
 test("stylesheet preparation preserves source and produces the conventional Jekyll entry", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "site-stylesheet-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

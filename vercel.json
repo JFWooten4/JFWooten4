@@ -4,7 +4,7 @@
   "outputDirectory": "_site",
   "functions": {
     "api/redirect.js": {
-      "includeFiles": "redirects/*.toml"
+      "includeFiles": "{api/_redirect-lookup.generated.json,redirects/*.toml}"
     },
     "api/mcp.mjs": {
       "includeFiles": "{pnm.json,api/_pony-catalog-snapshot.json,redirects/*.toml}"

@@ -1,8 +1,22 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { loadRedirects } = require("./_redirects");
 const { normalizePath, resolveRedirect } = require("./_redirect-core");
 const { isPdfDestination, pdfPageDestination, navigateToDestination } = require("./_pdf-pages");
 
-const redirects = loadRedirects();
+function loadRuntimeRedirects(root = path.resolve(__dirname, "..")) {
+  const filename = path.join(root, "api", "_redirect-lookup.generated.json");
+  try {
+    return JSON.parse(fs.readFileSync(filename, "utf8"));
+  } catch (error) {
+    // An unbuilt local checkout can still run its original development handler.
+    // A present but invalid build artifact must not be silently ignored.
+    if (error.code !== "ENOENT") throw error;
+    return loadRedirects(root);
+  }
+}
+
+const redirects = loadRuntimeRedirects();
 const SEARCH_URL = "https://wooten.link/search";
 
 function renderPdfRedirect(destination) {
@@ -96,3 +110,4 @@ function handler(request, response) {
 
 module.exports = handler;
 module.exports.normalizePath = normalizePath;
+module.exports.loadRuntimeRedirects = loadRuntimeRedirects;
