@@ -412,11 +412,16 @@ permalink: /search/
       var term = String(query || "").trim().toLowerCase();
       if (!term) return entries;
       var normalizedTerm = normalizeTopicText(term).toLowerCase();
-      return entries.filter(function (item) {
-        return item.key.toLowerCase().includes(term) ||
-          item.href.toLowerCase().includes(term) ||
-          (normalizedTerm !== "" && item.searchText.includes(normalizedTerm));
+      var exact = [];
+      var partial = [];
+      entries.forEach(function (item) {
+        var key = item.key.toLowerCase();
+        var href = item.href.toLowerCase();
+        if (key === term || href === term) exact.push(item);
+        else if (key.includes(term) || href.includes(term) ||
+          (normalizedTerm !== "" && item.searchText.includes(normalizedTerm))) partial.push(item);
       });
+      return exact.concat(partial);
     }
 
     function initializeSearch(entries) {
