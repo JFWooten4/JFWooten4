@@ -86,3 +86,10 @@
 "kennedy-politicians-gallery" = "https://demo.sechistorical.org/museum/galleries/kennedy/politicians_a.php"
 "revolution-gallery" = "https://demo.sechistorical.org/museum/galleries/rev/rev03g.php"
 "wheat-report" = "https://sechistorical.org/digital-archive/disclosures-to-investors-a-reappraisal-of-federal-administrative-policies-under-the-33-and-34-acts-by-francis-m-wheat-the-wheat-report-disclosures-to-investors/"
+
+[redirects."sec-interpretive-"]
+"index" = "https://www.sec.gov/rules-regulations/rulemaking-activity?division_office=All&rulemaking_status=178891&search=" # SEC Commission interpretive releases index; use the date and search filters for other releases.
+"1980-transfer-agent-turnaround" = "https://www.sec.gov/files/rules/interp/1980/34-17111.pdf#page=3" # 34-17111: Transfer agent turnaround, exemptions, and related recordkeeping under Rules 17Ad-1 to 17Ad-7.
+"1995-electronic-delivery" = "https://www.sec.gov/rules-regulations/1995/10/use-electronic-media-delivery-purposes" # 33-7233: Electronic delivery of issuer materials to investors and security holders.
+"1996-electronic-delivery" = "https://www.sec.gov/rules-regulations/1996/05/use-electronic-media-broker-dealers-transfer-agents-investment-advisers-delivery-information" # 33-7288: Electronic delivery by broker-dealers, transfer agents, and investment advisers; additional examples supplement the 1995 release.
+"2000-electronic-media" = "https://www.sec.gov/rules-regulations/2000/04/use-electronic-media" # 33-7856 / 34-42728: Follow-up guidance on electronic delivery, online offerings, and links to third-party information.
