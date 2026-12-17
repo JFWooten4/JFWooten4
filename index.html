@@ -212,6 +212,12 @@
       transition: opacity 4.2s ease-in-out;
       will-change: opacity;
     }
+    /* Keep the first 152px of the 1216px-wide Rails artwork in view.
+       The first source label begins below that crop. */
+    .banner-name-layer.crop-above-labels {
+      background-position: center top;
+      background-size: max(100%, 8lh) auto;
+    }
     .banner-name-layer.is-visible {
       opacity: 1;
     }
@@ -733,7 +739,7 @@
       { "key": "magnum-opus", "src": "/banners/magnum-opus.png" },
       { "key": "massie-exposition", "src": "/banners/massie-exposition.png" },
       { "key": "patrol-line", "src": "/banners/patrol-line.png" },
-      { "key": "rails", "src": "/banners/rails.jpg" },
+      { "key": "rails", "src": "/banners/rails.jpg", "cropAboveLabels": true },
       { "key": "smoking-gun", "src": "/banners/smoking-gun.jpg" },
       { "key": "soroban", "src": "/banners/soroban.jpg" },
       { "key": "standing-tall", "src": "/banners/standing-tall.png" },
@@ -753,9 +759,9 @@
       "hackathon": { "artist": "Emir Ayral", "artistUrl": "https://x.com/StellarEmir", "sourceUrl": "https://discord.com/channels/761985725453303838/761985725453303841/1245787112515829881" },
       "inhuman-reactions": { "artist": "unknown manufacturer", "sourceUrl": "https://www.ubuy.com.ps/en/product/48C6SVCPU-sword-art-a-online-kirito-foam-sword-set-elucidator-dark-repulsor-kirigaya-2-swords-l-40inch-s-32inch" },
       "magnum-opus": { "artist": "Riot/Fortiche", "sourceUrl": "https://youtu.be/fB8TyLTD7EE?t=154" },
-      "massie-exposition": { "artist": "Thomas Massie", "artistUrl": "https://massie.house.gov", "sourceUrl": "https://youtu.be/Mn6vdsNiaZo?t=10424" },
+      "massie-exposition": { "artist": "Thomas Massie", "artistUrl": "https://massie.house.gov", "sourceUrl": "https://youtu.be/Mn6vdsNiaZo?t=10424", "sourceLabel": "Original footage", "sharedBy": "6days1week", "sharedUrl": "https://discord.com/channels/1102309240145707049/1118990437684875357/1418078804412469298" },
       "patrol-line": { "artist": "Riot/Fortiche", "sourceUrl": "https://youtu.be/OkscEokV238?t=57" },
-      "rails": { "artist": "bobmahalo", "artistUrl": "https://discord.com/users/730093005792346124", "sourceUrl": "https://discord.com/channels/1102309240145707049/1118990437684875357/1296830496973787196" },
+      "rails": { "artist": "bobmahalo", "sourceUrl": "https://discord.com/channels/1102309240145707049/1118990437684875357/1296830496973787196", "sourceLabel": "Original Discord post" },
       "smoking-gun": { "artist": "DreamWorks Animation", "sourceUrl": "https://youtu.be/7VXrvcc7tL8?t=82" },
       "soroban": { "artist": "John Rubisoff", "artistUrl": "https://x.com/spintax2", "sourceUrl": "https://discord.com/channels/761985725453303838/761985725453303841/1478765755498762281" },
       "standing-tall": { "artist": "Riot/Fortiche", "sourceUrl": "https://youtu.be/HYsz1hP0BFo?t=102" },
@@ -1292,9 +1298,11 @@
         var credit = bannerCreditsByName[imageEntry.key || getImageKey(imageEntry.src)] || {};
         var artistLabel = credit.artist || "Unknown artist";
         var artistHtml = credit.artistUrl ? formatLink(artistLabel, credit.artistUrl) : escapeHtml(artistLabel);
-        var artHtml = credit.sourceUrl ? formatLink("Art", credit.sourceUrl) : "Art";
+        var sourceLabel = credit.sourceLabel || "Art";
+        var artHtml = credit.sourceUrl ? formatLink(sourceLabel, credit.sourceUrl) : escapeHtml(sourceLabel);
+        var sharedHtml = credit.sharedBy && credit.sharedUrl ? " · Shared by " + formatLink(credit.sharedBy, credit.sharedUrl) : "";
 
-        return artHtml + " by " + artistHtml;
+        return artHtml + " by " + artistHtml + sharedHtml;
       }
 
       function updateBannerCredit(imageEntry, useAnimation) {
@@ -1419,6 +1427,7 @@
       function applyBanner(layer, imageEntry) {
         if (!layer || !imageEntry) { return; }
 
+        layer.classList.toggle("crop-above-labels", Boolean(imageEntry.cropAboveLabels));
         layer.style.backgroundImage = 'url("' + imageEntry.src + '")';
       }
 
