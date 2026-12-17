@@ -20,7 +20,7 @@
 "1" = "https://github.com/stellar/stellar-core/releases/tag/v0.1"
 "xlm" = "https://www.youtube.com/playlist?list=PLWUFvhKuc_5u1sQsz-FAmRgFf9HEhyqj-"
 "better" = "https://show.zohopublic.com/show/external/publish/6e0mme8b654e4f87a4414aa65f81ecbb53fc5" # 🏆 https://stellar.org/blog/foundation-news/better-on-stellar-challenge-from-what-if-to-what-now
-"scp" = "https://stellar.org/learn/stellar-consensus-protocol"
+"scp" = "/ref/stellar-consensus.html" # Lumenauts explainer and the Stellar Development Foundation overview.
 "723" = "https://github.com/stellar/stellar-docs/pull/723#issuecomment-2410026689"
 "bad" = "https://stellar.expert/explorer/public/tx/2d32c9f6ea1baf2bf3fbe051346a42d8d1917c911aa4f4c171915cb0eebf910a"
 "1558" = "https://github.com/stellar/stellar-protocol/discussions/1558"
