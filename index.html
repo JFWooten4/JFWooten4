@@ -68,7 +68,7 @@
       left: 18px;
       right: 18px;
       bottom: 18px;
-      z-index: 2;
+      z-index: 1;
       display: flex;
       justify-content: center;
       pointer-events: none;
@@ -153,13 +153,17 @@
     }
     .content {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       box-sizing: border-box;
       width: 100%;
       min-width: 0;
       text-align: center;
       padding: 40px;
       transform: translateY(-20px);
+      pointer-events: none;
+    }
+    .content a {
+      pointer-events: auto;
     }
     h2 {
       font-family: Verdana, sans-serif;
@@ -246,8 +250,14 @@
       line-height: 0;
       cursor: pointer;
     }
+    .social-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+      border-radius: 4px;
+    }
     .social-links img,
     .social-links svg {
+      pointer-events: none;
       width: 32px;
       height: 32px;
       object-fit: contain;
