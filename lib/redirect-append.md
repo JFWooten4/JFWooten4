@@ -1,0 +1,5 @@
+# Reference Lookup append preflight
+
+The repository already stores ordinary links in `redirects/main.toml` and legal links in `redirects/law.toml`. The append planner takes the complete registry and public-route inventory from the same snapshot. It validates a proposed addition, returns only the changed registry text and a preview, and never saves it. Re-run it against a fresh snapshot immediately before writing.
+
+This is not a web endpoint, a GitHub credential flow, or a runner. Before wiring a live button, the deployment needs a configured repository-scoped GitHub App and authenticated Codex Pony runner. Verify current write permissions, branch rules, the session's author attribution, and request integrity in the runner. Derive the complete route inventory from the actual build and route configuration; the sample preflight test routes are not a production inventory. Use a compare-and-swap or a normal non-force push against the inspected head; refuse existing keys and re-run validation after a concurrent change. A successful save would still need final tree and Git author/committer verification.
