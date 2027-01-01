@@ -36,6 +36,9 @@ test("the committed catalog contains exactly the chosen packs and unique slugs",
   assert.equal(names.length, new Set(names).size);
   assert.ok(names.length > 1000);
   assert.ok(names.includes("frazzle-rock"));
+  const pets = catalog.packs.find(pack => pack.id === "g4-pets");
+  assert.ok(pets.names.includes("owloysius"));
+  assert.ok(!names.includes("owlowiscious"));
 });
 
 test("refresh filters out excluded and unapproved new packs", async t => {
